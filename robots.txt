@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toropharma.net/sitemap.xml
