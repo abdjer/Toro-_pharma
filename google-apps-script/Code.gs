@@ -26,6 +26,57 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ---------- contact form ---------- */
+
+const MESSAGES_SHEET = "Messages";
+// Put an email address here to get each new message by email too (Google asks for permission once). Leave "" to only use the sheet.
+const NOTIFY_EMAIL = "";
+const MAX_MESSAGES_PER_HOUR = 30;
+
+function doPost(e) {
+  let result;
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    result = body.action === "contact" ? saveMessage_(body) : { status: "invalid" };
+  } catch (err) {
+    result = { status: "error" };
+  }
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function saveMessage_(body) {
+  const clean = (v, max) => String(v || "").replace(/^[=+\-@]+/, "").trim().slice(0, max); // strip formula starters
+  const name = clean(body.name, 100);
+  const reply = clean(body.reply, 120);
+  const subject = clean(body.subject, 150);
+  const message = clean(body.message, 3000);
+  if (body.website) return { status: "sent" }; // bot filled the hidden field: pretend success, store nothing
+  if (!name || !reply || !message) return { status: "invalid" };
+
+  const cache = CacheService.getScriptCache();
+  const key = "msg" + Math.floor(Date.now() / 3600000);
+  const n = Number(cache.get(key) || 0) + 1;
+  cache.put(key, String(n), 7200);
+  if (n > MAX_MESSAGES_PER_HOUR) return { status: "busy" };
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(MESSAGES_SHEET);
+  if (!sheet) {
+    sheet = ss.insertSheet(MESSAGES_SHEET);
+    sheet.appendRow(["Time", "Name", "Reply to", "Subject", "Message", "Handled"]);
+    sheet.setFrozenRows(1);
+  }
+  const stamp = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), "yyyy-MM-dd HH:mm");
+  sheet.appendRow([stamp, name, reply, subject, message, ""]);
+
+  if (NOTIFY_EMAIL) {
+    MailApp.sendEmail(NOTIFY_EMAIL, `TORO website: ${subject || "new message"}`, `${name} (${reply})\n\n${message}`);
+  }
+  return { status: "sent" };
+}
+
+/* ---------- serial check ---------- */
+
 function check_(serial) {
   if (serial.length !== 6) {
     return { status: "invalid", message_en: "The verification code must be exactly 6 characters." };

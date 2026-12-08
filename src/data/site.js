@@ -1,21 +1,17 @@
 // Site-wide facts used by the pages, the SEO tags and the sitemap.
+// The site shows no phone, email or WhatsApp: customers reach TORO only through the contact form.
 export const SITE = {
   url: "https://toropharma.net",
   name: "TORO Pharma",
   tagline: "Pharmaceutical-grade products with a serial on every box",
   description:
     "TORO Pharma official website. See the TORO oral range, including Anavar, Dianabol, Turinabol, Anapolon, Stanazol and Clenbutrol, and check that your box is genuine with its 6-character serial.",
-  phone: "+963957257941",
-  phoneDisplay: "+963 957 257 941",
-  whatsappText: "مرحبا",
   logo: "/images/icon-512.png",
   ogImage: "/images/toro-pharma-og.jpg",
-  // Public address of the Google Apps Script that checks serials. Not secret: the sheet behind it stays private.
-  verifyUrl: "https://script.google.com/macros/s/AKfycbwdIFCVgl8-Ws5heYHSAsfaQUFDTTHFcityqmN3AhrmGWN1NMXxzDp95d_a6d9Z3qRdnA/exec"
+  // Public address of the Google Apps Script that checks serials and receives contact messages.
+  // Not secret: the sheet behind it stays private.
+  scriptUrl: "https://script.google.com/macros/s/AKfycbxNe24QC9GcZIbntgHAnazVqT5XUik4y4u44qrSdJhR-Qi2FBjmO8ZsCgKD3kJzFD4DkQ/exec"
 };
-
-export const whatsappUrl = (text = SITE.whatsappText) =>
-  `https://wa.me/${SITE.phone.replace("+", "")}?text=${encodeURIComponent(text)}`;
 
 // Shown on the home page and sent to Google as FAQ structured data.
 export const FAQ = [
@@ -25,7 +21,7 @@ export const FAQ = [
   ],
   [
     "What does \"already checked\" mean?",
-    "Each serial confirms as new only once. If you are checking a sealed box for the first time and see this message, the code may have been copied. Contact us on WhatsApp with a photo of the box."
+    "Each serial confirms as new only once. If you are checking a sealed box for the first time and see this message, the code may have been copied. Tell us through the contact form."
   ],
   [
     "What if the serial is not found?",
@@ -33,6 +29,6 @@ export const FAQ = [
   ],
   [
     "How can I contact TORO Pharma?",
-    "Message TORO support on WhatsApp at +963 957 257 941 for product questions, verification help and business inquiries."
+    "Use the contact form at the bottom of this page. Leave an email or number where we can reply, and our team will get back to you."
   ]
 ];

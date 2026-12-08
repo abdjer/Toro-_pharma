@@ -13,13 +13,7 @@ const organization = {
   name: SITE.name,
   alternateName: "تورو فارما",
   url: SITE.url,
-  logo: abs(SITE.logo),
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: SITE.phone,
-    contactType: "customer support",
-    availableLanguage: ["Arabic", "English"]
-  }
+  logo: abs(SITE.logo)
 };
 
 function tags({ title, description, path, image, imageAlt, type = "website", jsonld = [], noindex = false, preload }) {
@@ -85,8 +79,8 @@ export function headFor(route) {
     description: SITE.description,
     path: "/",
     image: SITE.ogImage,
-    imageAlt: "TORO Pharma logo and Anabol 50 mg box",
-    preload: (products[0]?.images[1] || products[0]?.images[0])?.src,
+    imageAlt: "TORO Pharma logo with Anavar and Turinabol boxes",
+    preload: "/images/toro-pharma-bull-emblem.webp",
     jsonld: [
       { "@context": "https://schema.org", ...organization },
       { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: "تورو فارما", url: SITE.url, publisher: { "@id": `${SITE.url}/#organization` } },

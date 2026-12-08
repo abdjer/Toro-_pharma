@@ -5,7 +5,7 @@
 // 3. Run `npm run build` (the sitemap and product pages are generated from this list).
 //
 // `alt` is what Google reads for each photo: describe what is in the picture.
-// `nameAr` (optional) is shown on the product page and helps Arabic searches.
+// `nameAr` (optional) is not shown on the site; it is given to Google so Arabic searches find the product.
 
 export const products = [
   {
@@ -32,7 +32,7 @@ export const products = [
         small: "/images/toro-pharma-anabol-50mg-500.webp",
         width: 1000,
         height: 1023,
-        alt: "TORO Pharma Anabol 50 mg box, front label, black and gold (تورو فارما أنابول 50 ملغ)"
+        alt: "TORO Pharma Anabol 50 mg box, front label, black and gold"
       },
       {
         src: "/images/toro-pharma-anabol-50mg-box.webp",
@@ -77,7 +77,7 @@ function oralTablets(slug, name, strength, nameAr) {
         small: `/images/toro-pharma-${slug}-500.webp`,
         width: 1000,
         height: 1000,
-        alt: `TORO Pharma ${name} ${strength} box, 100 tablets, black and gold packaging (${nameAr})`
+        alt: `TORO Pharma ${name} ${strength} box, 100 tablets, black and gold packaging`
       }
     ]
   };

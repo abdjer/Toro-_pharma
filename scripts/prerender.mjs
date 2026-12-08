@@ -5,6 +5,16 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const dist = path.resolve("dist");
+
+// Safety net: never publish serial lists or databases. Anything in public/ is copied to the live site.
+const forbidden = fs
+  .readdirSync(dist, { recursive: true })
+  .filter((f) => /\.(csv|db|sqlite|xlsx?)$|serial|\.env/i.test(String(f)));
+if (forbidden.length) {
+  fs.rmSync(dist, { recursive: true, force: true });
+  console.error(`\nBUILD STOPPED: these files must not be published:\n  ${forbidden.join("\n  ")}\nMove them out of public/ (e.g. to private/) and build again.\n`);
+  process.exit(1);
+}
 const ssr = path.resolve("dist-ssr");
 const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 const { render, routes, products, productPath, SITE } = await import(pathToFileURL(path.join(ssr, "entry-server.js")).href);

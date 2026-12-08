@@ -2,31 +2,29 @@ import { useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
-  BadgeCheck,
-  ChevronDown,
-  FlaskConical,
   ArrowRight,
+  BadgeCheck,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   FileText,
   Fingerprint,
+  FlaskConical,
+  Loader2,
   LockKeyhole,
-  Mail,
   Menu,
-  MessageCircle,
   PackageCheck,
-  Phone,
   Search,
+  Send,
   ShieldCheck,
-  Sparkles,
   X,
   XCircle
 } from "lucide-react";
-import { FAQ, SITE, whatsappUrl } from "./data/site.js";
+import { FAQ, SITE } from "./data/site.js";
 import { findProduct, productPath, productTitle, products } from "./data/products.js";
 
-// Google Apps Script web app that checks serials (see google-apps-script/). Can be overridden in .env.
-const VERIFY_URL = import.meta.env.VITE_VERIFY_URL || SITE.verifyUrl;
+// Google Apps Script web app: checks serials and receives contact messages (see google-apps-script/).
+const SCRIPT_URL = import.meta.env.VITE_SCRIPT_URL || SITE.scriptUrl;
 
 const t = {
   heroLabel: "We're Here When You Need Us",
@@ -35,9 +33,9 @@ const t = {
   heroText:
     "In a world of empty promises, we deliver what matters: pharmaceutical-grade excellence with uncompromising integrity. Every product tells the truth. Every batch proves it.",
   stats: [
-    ["Tested", "Third-party tested"],
-    ["Certified", "Tested in compliance with GMP"],
-    ["Original", "Authenticity guaranteed"]
+    [FlaskConical, "Tested", "Third-party tested"],
+    [BadgeCheck, "Certified", "Tested in compliance with GMP"],
+    [ShieldCheck, "Original", "Authenticity guaranteed"]
   ],
   aboutLabel: "Who we are",
   aboutTitle: "Forged in black. Defined in gold. Built on authenticity.",
@@ -45,15 +43,16 @@ const t = {
     "We are a brand built for those who refuse to compromise. Born from the gap between what the market promises and what it actually delivers. Every product we make carries the black standard of pharmaceutical-grade quality and the gold seal of verified authenticity. We don't ask for your trust. We give you the tools to earn it yourself. No fluff. No fakes. Just the real thing.",
   productsLabel: "Products",
   productsTitle: "The TORO Pharma range",
-  productsText: "Every TORO product ships in a sealed black and gold box with its own 6-character serial. Open a product to see its packaging and details.",
+  productsText: "Every TORO product ships in a sealed black and gold box with its own 6-character serial.",
   verifyLabel: "Authenticity check",
   verifyTitle: "Check a 6-character serial number before trusting the package.",
   verifyText:
-    "It's just 6 characters, but they hold the weight of everything we stand for. Every genuine TORO Pharma product carries a unique serial number that connects directly to our batch records. Type it in. Get instant confirmation. If it's real, you'll know in seconds. If it's not, you'll know in seconds too.",
+    "It's just 6 characters, but they hold the weight of everything we stand for. Every genuine TORO Pharma product carries a unique serial number that connects directly to our batch records. Type it in. Get instant confirmation.",
   verifyNote: "If the numbers don't match, neither does our name.",
   contactLabel: "Contact",
   contactTitle: "Talk to TORO support",
-  contactText: "Official support, product verification help and business inquiries. Your message opens in WhatsApp, ready to send."
+  contactText:
+    "Product questions, verification help or business inquiries. Send us a message and leave an email or number where we can reply. Our team answers every message."
 };
 
 const FEATURES = [
@@ -82,15 +81,16 @@ function SectionLabel({ children }) {
   );
 }
 
+const NAV = [
+  ["Verify", "/#verify"],
+  ["Products", "/#products"],
+  ["About", "/#about"],
+  ["FAQ", "/#faq"],
+  ["Contact", "/#contact"]
+];
+
 function Header() {
   const [open, setOpen] = useState(false);
-  const links = [
-    ["Home", "/#home"],
-    ["About", "/#about"],
-    ["Products", "/#products"],
-    ["Verify", "/#verify"],
-    ["Contact", "/#contact"]
-  ];
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black/75 backdrop-blur-2xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
@@ -105,7 +105,7 @@ function Header() {
         </a>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
-          {links.map(([label, href]) => (
+          {NAV.map(([label, href]) => (
             <a key={href} href={href} className="text-sm font-semibold text-zinc-300 transition hover:text-toro-goldLight">
               {label}
             </a>
@@ -129,7 +129,7 @@ function Header() {
       {open && (
         <nav className="border-t border-white/10 bg-black px-4 py-4 md:hidden" aria-label="Mobile">
           <div className="flex flex-col gap-2">
-            {links.map(([label, href]) => (
+            {NAV.map(([label, href]) => (
               <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 text-zinc-200 hover:bg-white/5">
                 {label}
               </a>
@@ -144,8 +144,8 @@ function Header() {
 function Footer() {
   return (
     <footer className="border-t border-white/10 bg-black py-10 text-white">
-      <Container className="flex flex-col gap-4 text-sm text-zinc-500 md:flex-row md:items-center md:justify-between">
-        <p>© {new Date().getFullYear()} TORO Pharma. All rights reserved.</p>
+      <Container className="flex flex-col gap-4 text-sm text-zinc-400 md:flex-row md:items-center md:justify-between">
+        <p className="shrink-0">© {new Date().getFullYear()} TORO Pharma. All rights reserved.</p>
         <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
           {products.map((p) => (
             <a key={p.slug} href={productPath(p)} className="hover:text-toro-goldLight">
@@ -153,89 +153,67 @@ function Footer() {
             </a>
           ))}
           <a href="/#verify" className="hover:text-toro-goldLight">Verify a product</a>
+          <a href="/#contact" className="hover:text-toro-goldLight">Contact</a>
         </nav>
       </Container>
     </footer>
   );
 }
 
-function WhatsAppFloat() {
-  return (
-    <a
-      href={whatsappUrl()}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Contact us on WhatsApp"
-      className="fixed bottom-6 left-6 z-[9999] flex h-16 w-16 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl shadow-black/40 transition duration-300 hover:scale-110 hover:bg-[#1ebe5d]"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" className="h-9 w-9 fill-current" aria-hidden="true">
-        <path d="M16.04 3C9.42 3 4.03 8.38 4.03 15c0 2.12.56 4.18 1.62 6L4 29l8.2-1.58A11.9 11.9 0 0 0 16.04 27C22.66 27 28 21.62 28 15S22.66 3 16.04 3Zm0 21.8c-1.8 0-3.56-.48-5.1-1.38l-.36-.21-4.86.94.97-4.74-.24-.38A9.7 9.7 0 0 1 6.24 15c0-5.4 4.4-9.8 9.8-9.8s9.76 4.4 9.76 9.8-4.36 9.8-9.76 9.8Zm5.38-7.33c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.95 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.46-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.03-1.05 2.51s1.08 2.91 1.23 3.11c.15.2 2.13 3.25 5.16 4.56.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z" />
-      </svg>
-    </a>
-  );
-}
-
 /* ---------- home page ---------- */
 
 function Hero() {
-  const hero = products[0]?.images[1] || products[0]?.images[0];
   return (
-    <section id="home" className="noise relative isolate min-h-screen overflow-hidden bg-toro-black pt-24 text-white">
+    <section id="home" className="noise relative isolate overflow-hidden bg-toro-black pt-24 text-white lg:min-h-screen">
       <div className="absolute left-1/2 top-20 -z-10 h-[40rem] w-[40rem] -translate-x-1/2 rounded-full bg-toro-gold/20 blur-3xl" />
       <div className="absolute -right-40 bottom-8 -z-10 h-[28rem] w-[28rem] rounded-full bg-toro-gold/10 blur-3xl" />
-      <Container className="grid min-h-[calc(100vh-6rem)] items-center gap-12 py-14 lg:grid-cols-[1.05fr_0.95fr]">
+      <Container className="grid items-center gap-12 py-14 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[1.05fr_0.95fr]">
         <div className="fade-up">
           <h1>
             <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-toro-gold/40 bg-toro-gold/10 px-4 py-2 text-sm font-semibold tracking-normal text-toro-goldLight">
               <span className="h-2 w-2 rounded-full bg-toro-goldLight shadow-[0_0_22px_rgba(215,163,93,0.9)]" />
-              TORO Pharma · {t.heroLabel}
+              TORO Pharma<span className="hidden sm:inline"> · {t.heroLabel}</span>
             </span>
             <span className="block max-w-4xl text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
               {t.heroTitleA} <span className="gold-text">{t.heroTitleB}</span>.
             </span>
           </h1>
           <p className="mt-7 max-w-2xl text-lg leading-8 text-zinc-300">{t.heroText}</p>
-          <p lang="ar" dir="rtl" className="mt-3 max-w-2xl text-right text-base leading-8 text-zinc-400 sm:text-left">
-            تورو فارما: منتجات أصلية بجودة دوائية، وعلى كل علبة كود تحقق من 6 محارف.
-          </p>
           <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-            <a href="#products" className="inline-flex items-center justify-center gap-2 rounded-full bg-toro-gold px-7 py-4 font-black text-black transition hover:bg-toro-goldLight">
-              Explore products <ArrowRight size={18} />
-            </a>
-            <a href="#verify" className="inline-flex items-center justify-center gap-2 rounded-full border border-toro-gold/50 bg-white/5 px-7 py-4 font-bold text-white transition hover:bg-white/10">
+            <a href="#verify" className="inline-flex items-center justify-center gap-2 rounded-full bg-toro-gold px-7 py-4 font-black text-black transition hover:bg-toro-goldLight">
               <ShieldCheck size={18} /> Check authenticity
+            </a>
+            <a href="#products" className="inline-flex items-center justify-center gap-2 rounded-full border border-toro-gold/50 bg-white/5 px-7 py-4 font-bold text-white transition hover:bg-white/10">
+              Explore products <ArrowRight size={18} />
             </a>
           </div>
           <div className="mt-10 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
-            {t.stats.map(([big, small], i) => {
-              const Icon = [FlaskConical, BadgeCheck, ShieldCheck][i];
-              return (
+            {t.stats.map(([Icon, big, small]) => (
               <div key={big} className="rounded-3xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur transition hover:border-toro-gold/50">
-                <p className="flex items-center gap-2 text-2xl font-black text-toro-goldLight"><Icon size={22} strokeWidth={2.4} />{big}</p>
-                <p className="mt-1 text-xs uppercase tracking-widest text-zinc-400">{small}</p>
+                <p className="flex items-center gap-2 text-2xl font-black text-toro-goldLight">
+                  <Icon size={22} strokeWidth={2.4} />
+                  {big}
+                </p>
+                <p className="mt-1 text-sm text-zinc-300">{small}</p>
               </div>
-              );
-            })}
+            ))}
           </div>
         </div>
 
-        {hero && (
-          <div className="fade-in-scale mx-auto w-full max-w-lg">
-            <div className="relative rounded-[2rem] border border-toro-gold/40 bg-gradient-to-b from-zinc-950 to-black p-5 shadow-2xl shadow-toro-gold/10">
-              <div className="absolute -inset-1 -z-10 rounded-[2.2rem] bg-gradient-to-b from-toro-goldLight/25 via-transparent to-toro-gold/20 blur-xl" />
-              <div className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-black">
-                <img
-                  src={hero.src}
-                  alt={hero.alt}
-                  width={hero.width}
-                  height={hero.height}
-                  fetchpriority="high"
-                  className="h-auto w-full object-cover object-top sm:h-[34rem]"
-                />
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Brand emblem instead of a single product: the bull inside gold rings. */}
+        <div className="fade-in-scale relative mx-auto hidden aspect-square w-full max-w-lg place-items-center lg:grid" aria-hidden="true">
+          <div className="absolute inset-0 rounded-full border border-toro-gold/25" />
+          <div className="absolute inset-[9%] rounded-full border border-toro-gold/15" />
+          <div className="absolute inset-[6%] rounded-full bg-[radial-gradient(circle,rgba(215,163,93,0.22),transparent_62%)]" />
+          <img
+            src="/images/toro-pharma-bull-emblem.webp"
+            alt=""
+            width="720"
+            height="690"
+            fetchpriority="high"
+            className="relative w-[62%]"
+          />
+        </div>
       </Container>
     </section>
   );
@@ -267,64 +245,50 @@ function About() {
 function ProductCard({ product }) {
   const img = product.images[0];
   return (
-    <article className="group overflow-hidden rounded-[2rem] border border-white/10 bg-black shadow-xl shadow-black/30 transition hover:-translate-y-1 hover:border-toro-gold/60 hover:shadow-gold">
+    <article className="group overflow-hidden rounded-3xl border border-white/10 bg-black transition hover:-translate-y-1 hover:border-toro-gold/60 hover:shadow-gold">
       <a href={productPath(product)} className="block">
-        <div className="relative bg-gradient-to-br from-[#171717] via-black to-toro-gold/20 p-6">
-          <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_28%_20%,rgba(215,163,93,0.55),transparent_24%),radial-gradient(circle_at_72%_74%,rgba(183,122,50,0.55),transparent_24%)]" />
-          <div className="relative overflow-hidden rounded-3xl border border-toro-gold/30 bg-black">
-            <img
-              src={img.small || img.src}
-              alt={img.alt}
-              width={img.width}
-              height={img.height}
-              loading="lazy"
-              decoding="async"
-              className="aspect-square w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-            />
-            <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-toro-goldLight backdrop-blur">
-              {product.form}
-            </span>
-            <Sparkles className="absolute right-4 top-4 text-toro-goldLight" />
-          </div>
+        <div className="overflow-hidden bg-[#0f0f0f]">
+          <img
+            src={img.small || img.src}
+            alt={img.alt}
+            width={img.width}
+            height={img.height}
+            loading="lazy"
+            decoding="async"
+            className="aspect-square w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+          />
         </div>
-        <div className="p-7">
-          <h3 className="text-2xl font-black text-white">
-            TORO {product.name} <span className="whitespace-nowrap text-toro-goldLight">{product.strength}</span>
+        <div className="flex items-center justify-between gap-2 p-4 sm:p-5">
+          <h3 className="text-base font-black leading-tight text-white sm:text-xl">
+            {product.name} <span className="whitespace-nowrap text-toro-goldLight">{product.strength}</span>
           </h3>
-          <p className="mt-4 leading-7 text-zinc-400">{product.summary}</p>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
-              {["Batch coded", "Serial check"].map((spec) => (
-                <span key={spec} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-zinc-300">
-                  {spec}
-                </span>
-              ))}
-            </div>
-            <span className="inline-flex items-center gap-1 text-sm font-bold text-toro-goldLight">
-              Details <ArrowRight size={16} />
-            </span>
-          </div>
+          <ArrowRight className="hidden shrink-0 text-toro-goldLight transition group-hover:translate-x-1 sm:block" size={20} />
         </div>
       </a>
     </article>
   );
 }
 
+function ProductGrid({ items }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+      {items.map((p) => (
+        <ProductCard key={p.slug} product={p} />
+      ))}
+    </div>
+  );
+}
+
 function Products() {
-  const single = products.length === 1;
   return (
     <section id="products" className="scroll-mt-24 bg-[#0b0b0b] py-24 text-white">
       <Container>
-        <div className="mx-auto max-w-3xl text-center">
+        <div className="mx-auto mb-12 max-w-3xl text-center">
           <SectionLabel>{t.productsLabel}</SectionLabel>
           <h2 className="text-4xl font-black tracking-tight sm:text-5xl">{t.productsTitle}</h2>
           <p className="mt-5 text-lg leading-8 text-zinc-300">{t.productsText}</p>
         </div>
-        <div className={cx("mt-14 grid gap-6", single ? "mx-auto max-w-md" : "sm:grid-cols-2 lg:grid-cols-3")}>
-          {products.map((p) => (
-            <ProductCard key={p.slug} product={p} />
-          ))}
-        </div>
+        <ProductGrid items={products} />
       </Container>
     </section>
   );
@@ -337,51 +301,50 @@ const RESULT_VIEW = {
   duplicated: { Icon: AlertTriangle, tone: "border-amber-500/30 bg-amber-500/10", ink: "text-amber-200", title: "Original but already checked" },
   fake: { Icon: XCircle, tone: "border-red-500/30 bg-red-500/10", ink: "text-red-200", title: "Code not found" },
   invalid: { Icon: AlertTriangle, tone: "border-sky-500/30 bg-sky-500/10", ink: "text-sky-200", title: "Invalid code" },
-  busy: { Icon: AlertTriangle, tone: "border-sky-500/30 bg-sky-500/10", ink: "text-sky-200", title: "Please try again" }
+  busy: { Icon: AlertTriangle, tone: "border-sky-500/30 bg-sky-500/10", ink: "text-sky-200", title: "Please try again" },
+  error: {
+    Icon: AlertTriangle,
+    tone: "border-sky-500/30 bg-sky-500/10",
+    ink: "text-sky-200",
+    title: "Check unavailable",
+    fallback: "We couldn't reach the verification service. Please try again in a few minutes, or tell us through the contact form."
+  }
 };
 
 function Verify() {
   const [code, setCode] = useState("");
   const [result, setResult] = useState(null);
-  const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
     const serial = code.replace(/\s+/g, "").toUpperCase();
     setResult(null);
-    setOffline(false);
     if (!serial) return;
     if (serial.length !== 6) {
       setResult({ status: "invalid", message_en: "The verification code must be exactly 6 characters." });
       return;
     }
-    if (!VERIFY_URL) {
-      setOffline(true);
-      return;
-    }
     setLoading(true);
     try {
       // Plain GET with no custom headers, so the browser makes a simple cross-site request Google accepts.
-      const response = await fetch(`${VERIFY_URL}?serial=${encodeURIComponent(serial)}`);
+      const response = await fetch(`${SCRIPT_URL}?serial=${encodeURIComponent(serial)}`);
       if (!response.ok) throw new Error("bad status");
       const data = await response.json();
-      if (!RESULT_VIEW[data.status]) throw new Error(data.status);
-      setResult(data);
+      setResult(RESULT_VIEW[data.status] ? data : { status: "error" });
     } catch {
-      setOffline(true);
+      setResult({ status: "error" });
     } finally {
       setLoading(false);
     }
   }
 
   const view = result && RESULT_VIEW[result.status];
-  const serial = code.toUpperCase();
 
   return (
     <section id="verify" className="relative scroll-mt-24 overflow-hidden bg-black py-24 text-white">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(183,122,50,0.22),transparent_42%)]" />
-      <Container className="relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+      <Container className="relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <div>
           <SectionLabel>{t.verifyLabel}</SectionLabel>
           <h2 className="text-4xl font-black tracking-tight sm:text-5xl">{t.verifyTitle}</h2>
@@ -394,10 +357,10 @@ function Verify() {
           </div>
         </div>
 
-        <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-4 shadow-2xl shadow-black/30 backdrop-blur sm:p-6">
+        <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-3 shadow-2xl shadow-black/30 backdrop-blur sm:p-4">
           <div className="rounded-[1.5rem] border border-toro-gold/30 bg-black p-6 sm:p-8">
             <form onSubmit={submit}>
-              <label htmlFor="serial" className="text-sm font-bold uppercase tracking-[0.25em] text-toro-goldLight">
+              <label htmlFor="serial" className="text-base font-bold text-toro-goldLight">
                 Enter verification code
               </label>
               <div className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -414,28 +377,29 @@ function Verify() {
                     onChange={(e) => {
                       setCode(e.target.value.toUpperCase());
                       setResult(null);
-                      setOffline(false);
                     }}
                     placeholder="6-character code from the box"
                     className="w-full rounded-2xl border border-white/10 bg-white/5 py-4 pl-12 pr-4 text-lg tracking-widest text-white outline-none transition placeholder:text-base placeholder:tracking-normal placeholder:text-zinc-500 focus:border-toro-goldLight"
                   />
                 </div>
-                <button type="submit" disabled={loading} className="rounded-2xl bg-toro-gold px-6 py-4 font-black text-black transition hover:bg-toro-goldLight disabled:opacity-60">
-                  {loading ? "Checking…" : "Verify"}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-toro-gold px-6 py-4 font-black text-black transition hover:bg-toro-goldLight disabled:opacity-60"
+                >
+                  {loading && <Loader2 className="animate-spin" size={18} />}
+                  {loading ? "Checking" : "Verify"}
                 </button>
               </div>
             </form>
 
-            <div
-              aria-live="polite"
-              className={cx("mt-8 rounded-3xl border p-6", view ? view.tone : offline ? "border-toro-gold/30 bg-toro-gold/10" : "border-white/10 bg-white/[0.03]")}
-            >
+            <div aria-live="polite" className={cx("mt-6 rounded-3xl border p-6", view ? view.tone : "border-white/10 bg-white/[0.03]")}>
               {view ? (
                 <div className="flex items-start gap-4">
                   <view.Icon className={cx("shrink-0", view.ink)} size={32} />
                   <div>
                     <h3 className={cx("text-2xl font-black", view.ink)}>{view.title}</h3>
-                    <p className="mt-2 text-zinc-300">{result.message_en}</p>
+                    <p className="mt-2 text-zinc-300">{result.message_en || view.fallback}</p>
                     {result.scanned_at && (
                       <div className="mt-6 grid gap-3 sm:grid-cols-2">
                         {[
@@ -443,28 +407,12 @@ function Verify() {
                           ["Times checked", String(result.checks || 1)]
                         ].map(([label, value]) => (
                           <div key={label} className="rounded-2xl border border-white/10 bg-black/40 p-4">
-                            <p className="text-xs uppercase tracking-widest text-zinc-500">{label}</p>
+                            <p className="text-sm text-zinc-400">{label}</p>
                             <p className="mt-1 font-bold text-white">{value}</p>
                           </div>
                         ))}
                       </div>
                     )}
-                  </div>
-                </div>
-              ) : offline ? (
-                <div className="flex items-start gap-4">
-                  <MessageCircle className="shrink-0 text-toro-goldLight" size={30} />
-                  <div>
-                    <h3 className="text-xl font-black">Verify with our team</h3>
-                    <p className="mt-2 text-zinc-300">Online checking is not available right now. Send us the code on WhatsApp and we will confirm it for you.</p>
-                    <a
-                      href={whatsappUrl(`Please verify this TORO serial: ${serial}`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 font-bold text-black"
-                    >
-                      Send {serial} on WhatsApp
-                    </a>
                   </div>
                 </div>
               ) : (
@@ -484,52 +432,7 @@ function Verify() {
   );
 }
 
-/* ---------- contact ---------- */
-
-function Contact() {
-  function submit(event) {
-    event.preventDefault();
-    const f = new FormData(event.currentTarget);
-    const text = [`Name: ${f.get("name")}`, `Subject: ${f.get("subject")}`, "", f.get("message")].join("\n");
-    window.open(whatsappUrl(text), "_blank", "noopener");
-  }
-  const field = "rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-white outline-none placeholder:text-zinc-500 focus:border-toro-goldLight";
-  return (
-    <section id="contact" className="scroll-mt-24 bg-[#0b0b0b] py-24 text-white">
-      <Container>
-        <div className="grid gap-10 rounded-[2rem] border border-toro-gold/30 bg-gradient-to-br from-[#151515] to-black p-6 sm:p-10 lg:grid-cols-[0.85fr_1.15fr]">
-          <div>
-            <SectionLabel>{t.contactLabel}</SectionLabel>
-            <h2 className="text-4xl font-black tracking-tight">{t.contactTitle}</h2>
-            <p className="mt-5 leading-8 text-zinc-300">{t.contactText}</p>
-            <div className="mt-8 space-y-4">
-              <a href={`tel:${SITE.phone}`} className="flex items-center gap-3 text-zinc-300 hover:text-toro-goldLight">
-                <Phone className="text-toro-goldLight" size={21} /> {SITE.phoneDisplay}
-              </a>
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-zinc-300 hover:text-toro-goldLight">
-                <MessageCircle className="text-toro-goldLight" size={21} /> WhatsApp support
-              </a>
-              <p className="flex items-center gap-3 text-zinc-300">
-                <Mail className="text-toro-goldLight" size={21} /> Official channels only
-              </p>
-            </div>
-          </div>
-
-          <form className="grid gap-4" onSubmit={submit}>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <input id="contact-name" name="name" required placeholder="Name" aria-label="Name" className={field} />
-              <input id="contact-subject" name="subject" placeholder="Subject" aria-label="Subject" className={field} />
-            </div>
-            <textarea id="contact-message" name="message" required placeholder="Message" aria-label="Message" rows={6} className={field} />
-            <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-toro-gold px-7 py-4 font-black text-black transition hover:bg-toro-goldLight">
-              <MessageCircle size={20} /> Send via WhatsApp
-            </button>
-          </form>
-        </div>
-      </Container>
-    </section>
-  );
-}
+/* ---------- FAQ ---------- */
 
 function Faq() {
   return (
@@ -555,13 +458,109 @@ function Faq() {
   );
 }
 
+/* ---------- contact: the only way to reach TORO ---------- */
+
+function Contact() {
+  const [state, setState] = useState("idle"); // idle | sending | sent | error
+
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const f = new FormData(form);
+    setState("sending");
+    try {
+      // text/plain keeps this a simple request (no CORS preflight), which Apps Script accepts.
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "contact",
+          name: f.get("name"),
+          reply: f.get("reply"),
+          subject: f.get("subject"),
+          message: f.get("message"),
+          website: f.get("website") // hidden trap field: real visitors leave it empty
+        })
+      });
+      const data = await response.json();
+      if (data.status !== "sent") throw new Error(data.status);
+      form.reset();
+      setState("sent");
+    } catch {
+      setState("error");
+    }
+  }
+
+  const field =
+    "w-full rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-white outline-none placeholder:text-zinc-500 focus:border-toro-goldLight";
+  return (
+    <section id="contact" className="scroll-mt-24 bg-[#0b0b0b] py-24 text-white">
+      <Container>
+        <div className="grid gap-10 rounded-[2rem] border border-toro-gold/30 bg-gradient-to-br from-[#151515] to-black p-6 sm:p-10 lg:grid-cols-[0.85fr_1.15fr]">
+          <div>
+            <SectionLabel>{t.contactLabel}</SectionLabel>
+            <h2 className="text-4xl font-black tracking-tight">{t.contactTitle}</h2>
+            <p className="mt-5 leading-8 text-zinc-300">{t.contactText}</p>
+          </div>
+
+          {state === "sent" ? (
+            <div className="flex flex-col items-start justify-center rounded-3xl border border-emerald-500/30 bg-emerald-500/10 p-8" aria-live="polite">
+              <CheckCircle2 className="text-emerald-300" size={36} />
+              <h3 className="mt-4 text-2xl font-black text-emerald-200">Message sent</h3>
+              <p className="mt-2 text-zinc-300">Thank you. Our team will reply using the contact details you left.</p>
+              <button onClick={() => setState("idle")} className="mt-6 font-bold text-toro-goldLight hover:underline">
+                Send another message
+              </button>
+            </div>
+          ) : (
+            <form className="grid gap-4" onSubmit={submit}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name" className="mb-2 block text-sm font-semibold text-zinc-300">Name</label>
+                  <input id="contact-name" name="name" required maxLength={100} className={field} />
+                </div>
+                <div>
+                  <label htmlFor="contact-reply" className="mb-2 block text-sm font-semibold text-zinc-300">Email or phone for our reply</label>
+                  <input id="contact-reply" name="reply" required maxLength={120} className={field} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="contact-subject" className="mb-2 block text-sm font-semibold text-zinc-300">Subject</label>
+                <input id="contact-subject" name="subject" maxLength={150} className={field} />
+              </div>
+              <div>
+                <label htmlFor="contact-message" className="mb-2 block text-sm font-semibold text-zinc-300">Message</label>
+                <textarea id="contact-message" name="message" required maxLength={3000} rows={5} className={field} />
+              </div>
+              <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+              {state === "error" && (
+                <p className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-red-200" aria-live="polite">
+                  Your message could not be sent. Please try again in a few minutes.
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={state === "sending"}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-toro-gold px-7 py-4 font-black text-black transition hover:bg-toro-goldLight disabled:opacity-60"
+              >
+                {state === "sending" ? <Loader2 className="animate-spin" size={20} /> : <Send size={20} />}
+                {state === "sending" ? "Sending" : "Send message"}
+              </button>
+            </form>
+          )}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
 function HomePage() {
   return (
     <>
       <Hero />
-      <About />
-      <Products />
       <Verify />
+      <Products />
+      <About />
       <Faq />
       <Contact />
     </>
@@ -616,11 +615,6 @@ function ProductPage({ product }) {
               <h1 className="text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl">
                 TORO {product.name} <span className="gold-text whitespace-nowrap">{product.strength}</span>
               </h1>
-              {product.nameAr && (
-                <p lang="ar" dir="rtl" className="mt-4 text-right text-2xl font-bold text-zinc-300 sm:text-left">
-                  {product.nameAr}
-                </p>
-              )}
               <div className="mt-7 space-y-4 text-lg leading-8 text-zinc-300">
                 {product.description.map((para) => (
                   <p key={para}>{para}</p>
@@ -629,7 +623,7 @@ function ProductPage({ product }) {
               <dl className="mt-8 grid gap-3 sm:grid-cols-2">
                 {product.details.map(([k, v]) => (
                   <div key={k} className="rounded-3xl border border-white/10 bg-white/[0.04] p-4">
-                    <dt className="text-xs uppercase tracking-widest text-zinc-500">{k}</dt>
+                    <dt className="text-sm text-zinc-400">{k}</dt>
                     <dd className="mt-1 font-bold text-white">{v}</dd>
                   </div>
                 ))}
@@ -638,13 +632,8 @@ function ProductPage({ product }) {
                 <a href="/#verify" className="inline-flex items-center justify-center gap-2 rounded-full bg-toro-gold px-7 py-4 font-black text-black transition hover:bg-toro-goldLight">
                   <ShieldCheck size={18} /> Verify this box
                 </a>
-                <a
-                  href={whatsappUrl(`Hello, I have a question about TORO ${productTitle(product)}`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-toro-gold/50 bg-white/5 px-7 py-4 font-bold text-white transition hover:bg-white/10"
-                >
-                  <MessageCircle size={18} /> Ask on WhatsApp
+                <a href="/#contact" className="inline-flex items-center justify-center gap-2 rounded-full border border-toro-gold/50 bg-white/5 px-7 py-4 font-bold text-white transition hover:bg-white/10">
+                  <Send size={18} /> Ask a question
                 </a>
               </div>
             </div>
@@ -656,12 +645,8 @@ function ProductPage({ product }) {
         <section className="bg-[#0b0b0b] py-24 text-white">
           <Container>
             <SectionLabel>More products</SectionLabel>
-            <h2 className="text-4xl font-black tracking-tight">More from TORO Pharma</h2>
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {others.map((p) => (
-                <ProductCard key={p.slug} product={p} />
-              ))}
-            </div>
+            <h2 className="mb-10 text-4xl font-black tracking-tight">More from TORO Pharma</h2>
+            <ProductGrid items={others} />
           </Container>
         </section>
       )}
@@ -708,7 +693,6 @@ export default function App({ path }) {
         {route.kind === "notfound" && <NotFound />}
       </main>
       <Footer />
-      <WhatsAppFloat />
     </div>
   );
 }
