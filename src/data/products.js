@@ -8,40 +8,6 @@
 // `nameAr` (optional) is not shown on the site; it is given to Google so Arabic searches find the product.
 
 export const products = [
-  {
-    slug: "anabol-50mg",
-    name: "Anabol",
-    nameAr: "تورو أنابول 50 ملغ",
-    strength: "50 mg",
-    form: "Oral use",
-    line: "Oral range",
-    summary: "TORO Anabol 50 mg, for oral use only. Sealed box with a unique 6-character serial.",
-    description: [
-      "TORO Anabol 50 mg comes in the black and gold TORO box, for oral use only.",
-      "Every box carries a unique 6-character serial. Enter it on the verification section of this site to confirm the box was issued by TORO Pharma."
-    ],
-    details: [
-      ["Strength", "50 mg"],
-      ["Route", "Oral use only"],
-      ["Packaging", "Sealed box"],
-      ["Authenticity", "6-character serial on every box"]
-    ],
-    images: [
-      {
-        src: "/images/toro-pharma-anabol-50mg.webp",
-        small: "/images/toro-pharma-anabol-50mg-500.webp",
-        width: 1000,
-        height: 1023,
-        alt: "TORO Pharma Anabol 50 mg box, front label, black and gold"
-      },
-      {
-        src: "/images/toro-pharma-anabol-50mg-box.webp",
-        width: 900,
-        height: 1000,
-        alt: "TORO Pharma Anabol 50 mg packaging with the gold bull logo"
-      }
-    ]
-  },
   oralTablets("anapolon-50mg", "Anapolon", "50 mg", "تورو أنابولون 50 ملغ"),
   oralTablets("anavar-10mg", "Anavar", "10 mg", "تورو أنافار 10 ملغ"),
   oralTablets("clenbutrol-40mcg", "Clenbutrol", "40 mcg", "تورو كلينبوترول 40 ميكروغرام"),

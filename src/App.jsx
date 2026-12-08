@@ -271,7 +271,7 @@ function ProductCard({ product }) {
 
 function ProductGrid({ items }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
       {items.map((p) => (
         <ProductCard key={p.slug} product={p} />
       ))}
