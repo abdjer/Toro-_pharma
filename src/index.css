@@ -100,3 +100,32 @@ body {
   html { scroll-behavior: auto; }
   .fade-up, .fade-in-scale { animation: none; }
 }
+
+/* ---------- luxury editorial ---------- */
+
+/* Product photos come on a dark grey studio backdrop: fade the edges into the black page. */
+.spotlight {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 71%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 71%);
+}
+
+.kicker {
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #c9a26b;
+}
+
+.field-line {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(201, 162, 107, 0.35);
+  background: transparent;
+  padding: 0.85rem 0;
+  color: #f3ece0;
+  outline: none;
+  border-radius: 0;
+  transition: border-color 0.2s;
+}
+.field-line:focus { border-bottom-color: #d7a35d; }
+.field-line::placeholder { color: rgba(243, 236, 224, 0.3); }

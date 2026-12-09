@@ -80,7 +80,7 @@ export function headFor(route) {
     path: "/",
     image: SITE.ogImage,
     imageAlt: "TORO Pharma logo with Anavar and Turinabol boxes",
-    preload: "/images/toro-pharma-bull-emblem.webp",
+    preload: "/images/toro-pharma-turinabol-10mg.webp",
     jsonld: [
       { "@context": "https://schema.org", ...organization },
       { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: "تورو فارما", url: SITE.url, publisher: { "@id": `${SITE.url}/#organization` } },
